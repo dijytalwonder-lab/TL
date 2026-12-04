@@ -1,0 +1,28 @@
+{
+  "name": "tiny-life",
+  "version": "1.0.0",
+  "private": true,
+  "description": "TINY LIFE - a miniature tilt-shift 3D life simulation, city builder and exploration game (Three.js + Capacitor)",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "lint": "eslint src",
+    "smoke": "node tests/smoke.mjs",
+    "web": "vite build --config vite.standalone.config.js && node scripts/inline-web.mjs"
+  },
+  "dependencies": {
+    "@capacitor/app": "^6.0.3",
+    "@capacitor/core": "^6.2.3",
+    "@fontsource/fredoka": "^5.1.0",
+    "three": "0.170.0"
+  },
+  "devDependencies": {
+    "@capacitor/android": "^6.2.3",
+    "@capacitor/cli": "^6.2.3",
+    "eslint": "^9.14.0",
+    "globals": "^15.12.0",
+    "puppeteer-core": "^23.6.0",
+    "vite": "^5.4.10"
+  }
+}

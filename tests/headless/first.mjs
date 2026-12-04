@@ -1,0 +1,10 @@
+import { launch, boot, report, sleep } from './lib.mjs';
+const t = await launch();
+await boot(t, { wait: 3500 });
+await t.shot('01-title');
+await t.ev(() => { const G = window.__TL.G; G.startPlay(true); });
+await sleep(2500);
+await t.shot('02-play');
+console.log(JSON.stringify(await t.ev(() => { const G = window.__TL.G; return { mode: G.mode, hour: G.clock.hour, p: [G.player.x, G.player.z], inside: G.player.insideId, tris: G.renderer.info.render.triangles, calls: G.renderer.info.render.calls, bld: G.world.buildings.size, npcs: G.world.npcs.list.length }; })));
+report(t);
+await t.browser.close();

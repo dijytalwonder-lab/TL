@@ -1,0 +1,32 @@
+// Visual tour: noon / dusk / night / weather / seasons / festivals / build mode. Usage: node tour.mjs [names...]
+import { launch, boot, report, sleep } from './lib.mjs';
+const want = process.argv.slice(2);
+const t = await launch({ w: 1000, h: 460 });
+await boot(t, { wait: 3000 });
+const G = (fn, ...a) => t.ev(fn, ...a);
+await G(() => { const g = window.__TL.G; g.startPlay(true); g.life.setAge(25); g.player.refreshLook(); g.player.setRide(null); });
+const step = async (name, setup, wait = 1800) => {
+  if (want.length && !want.includes(name)) return;
+  await G(setup);
+  await sleep(wait);
+  await t.shot(name);
+};
+const at = (x, z) => `g.player.teleport(${x}, ${z}, 0); g.cam.snap(${x}, 0.5, ${z});`;
+const S = (code) => new Function('const g = window.__TL.G;' + code);
+await step('a-noon', S('g.clock.setTime(12.2); g.weather.force("sunny"); g.weather.cur.cloud=0.06; ' + at(0, 3)));
+await step('b-dusk', S('g.clock.setTime(18.4);'));
+await step('c-night', S('g.clock.setTime(21.5);'));
+await step('d-latenight', S('g.clock.setTime(2);'));
+await step('e-sunrise', S('g.clock.setTime(6.3);'));
+await step('f-rain', S('g.clock.setTime(14); g.weather.force("heavyRain"); g.weather.wet = 0.9; for (const k in g.weather.cur) g.weather.cur[k] = require_w(g)[k];'.replace('require_w(g)', '({cloud:1,rain:1,wind:0.55,fog:0.3,light:0.36,dim:0.34})')), 2600);
+await step('g-storm', S('g.weather.force("storm"); g.weather.flash = 1;'), 1500);
+await step('h-fog', S('g.clock.setTime(7.5); g.weather.force("fog"); g.weather.wet=0.1; Object.assign(g.weather.cur,{cloud:0.5,rain:0,wind:0.05,fog:0.95,light:0.55,dim:0.1});'), 2500);
+await step('i-winter', S('g.clock.setDate(2025, 11, 10); g.clock.setTime(11); g.weather.force("sunny"); Object.assign(g.weather.cur,{cloud:0.06,rain:0,wind:0.14,fog:0,light:1,dim:0}); g.weather.wet=0; g.player.refreshLook(); g.world.nodes.applySeason();'), 2500);
+await step('j-summer', S('g.clock.setDate(2025, 5, 20); g.player.refreshLook(); g.world.nodes.applySeason();'), 2500);
+await step('k-monsoon', S('g.clock.setDate(2025, 8, 20); g.player.refreshLook(); g.world.nodes.applySeason();'), 2500);
+await step('l-festival', S('g.clock.setDate(2025, 2, 14); g.clock.setTime(17.5); g.festival.needReapply = true; g.player.refreshLook(); g.world.nodes.applySeason();'), 2800);
+await step('m-xmas-night', S('g.clock.setDate(2025, 11, 25); g.clock.setTime(21); g.festival.needReapply = true; g.player.refreshLook();' + at(5, -3)), 2800);
+await step('n-build', S('g.clock.setDate(2025, 2, 5); g.clock.setTime(11); g.weather.force("sunny"); g.life.setAge(25); g.save.inv.coins=2000; g.save.inv.wood=60; g.save.inv.brick=60; g.save.inv.metal=30; g.save.inv.mat=30; g.build.open(); g.build.select("building","house");'), 2500);
+await step('o-far', S('g.build.cancel(); g.build.close(); g.cam.setRange(11, 75); g.cam.setZoom(70);'), 2500);
+report(t);
+await t.browser.close();

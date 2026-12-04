@@ -1,0 +1,8 @@
+{
+  "appId": "com.dijytal.tinylife",
+  "appName": "Tiny Life",
+  "webDir": "dist",
+  "backgroundColor": "#cfe9f5",
+  "android": { "allowMixedContent": false },
+  "server": { "androidScheme": "https" }
+}

@@ -1,0 +1,24 @@
+// Per-subsystem JS cost per frame (headless Chrome over a pipe, CPU throttled x4 to resemble a mid-range phone).
+import { launch, boot, sleep } from './lib.mjs';
+const t = await launch({ w: 915, h: 412, extraArgs: ['--js-flags=--expose-gc'] });
+await boot(t, { wait: 2500 });
+const S = (code) => t.ev(new Function('const g = window.__TL.G; return (async () => {' + code + '})();'));
+const cdp = await t.page.createCDPSession();
+await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
+await S(`g.startPlay(true); g.life.setAge(27); g.player.refreshLook(); g.weather.force('heavyRain'); g.clock.setTime(11); g.player.teleport(-3, 2, 0); g.cam.snap(-3, 0.5, 2);
+  const P = window.__prof = {}; const wrap = (obj, name, label) => { const f = obj[name]; if (!f) return; obj[name] = function (...a) { const t0 = performance.now(); const r = f.apply(this, a); const d = performance.now() - t0; const e = P[label] || (P[label] = { t: 0, n: 0, max: 0 }); e.t += d; e.n++; if (d > e.max) e.max = d; return r; }; };
+  wrap(g, 'update', 'TOTAL update'); wrap(g, 'updateOcclusion', ' occlusion'); wrap(g, 'updateCamera', ' camera glue');
+  wrap(g.world, 'update', ' world.update'); wrap(g.world.npcs, 'update', '   npcs'); wrap(g.world.nodes, 'update', '   nodes+pickups'); wrap(g.world.props, 'update', '   props flush'); wrap(g.world.bus, 'update', '   bus');
+  wrap(g.world.fx, 'update', '   fx particles'); wrap(g.world.smoke, 'update', '   smoke particles');
+  wrap(g.act, 'update', ' activities'); wrap(g.build, 'update', ' build'); wrap(g.festival, 'update', ' festival'); wrap(g.player, 'update', ' player');
+  wrap(g.cam, 'update', ' camera'); wrap(g.sky, 'update', ' sky rig'); wrap(g.sky.leaves, 'update', '   sky leaves'); wrap(g.ui, 'update', ' ui.update'); wrap(g.ui, 'refresh', '   ui.refresh (4x/s)');
+  wrap(g.interact, 'nearest', '   interact.nearest'); wrap(g.audio, 'tick', ' audio.tick'); wrap(g.weather, 'update', ' weather'); wrap(g.life, 'update', ' life'); wrap(g.clock, 'tick', ' clock');
+  for (const b of g.world.buildings.values()) { wrap(b, 'update', '   buildings (all)'); }`);
+await sleep(2500);
+await S('Object.keys(window.__prof).forEach(k => delete window.__prof[k]);');
+await sleep(12000);
+const p = await S('return window.__prof;');
+const frames = p['TOTAL update'] ? p['TOTAL update'].n : 1;
+console.log('frames', frames);
+for (const [k, v] of Object.entries(p)) console.log(k.padEnd(26), 'avg/frame', (v.t / frames).toFixed(2).padStart(6), 'ms | calls', String(v.n).padStart(5), '| worst call', v.max.toFixed(1));
+await t.browser.close();

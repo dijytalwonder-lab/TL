@@ -1,0 +1,16 @@
+node_modules/
+dist/
+dist-web/
+*.log
+tests/headless/*.png
+android/app/build/
+android/build/
+android/.gradle/
+tests/headless/shots/
+tests/headless/dbg*.mjs
+# signing material and built packages never go into the repository
+*.jks
+*.keystore
+keystore.properties
+*.apk
+*.aab
